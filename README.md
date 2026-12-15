@@ -1,15 +1,44 @@
-# Agenda
+# Agenda Online
 
-Aplicação de agenda pessoal e de estudante, com calendário mensal/semanal/diário, tarefas, objetivos, temporizador de concentração, autenticação e sincronização Supabase.
+Aplicação pessoal de agenda e estudante, em português de Portugal, adaptada a computador e telemóvel (PWA).
 
-## Publicação
-Aplicação estática/PWA. Publica a raiz do repositório no Netlify ou GitHub Pages; index.html é a entrada e não é necessário processo de build.
+## Funcionalidades
+- Conta pessoal com email e palavra-passe.
+- Calendário mensal, semanal e diário.
+- Eventos, tarefas, testes e trabalhos, com prioridades e lembretes.
+- Objetivos, estatísticas e temporizador de concentração.
+- Sincronização na nuvem entre dispositivos e atualizações em tempo real.
+- Notificações do navegador e notificações push quando o serviço de envio está configurado.
+- Sem partilha de agendas e sem assistente de IA.
+
+## Executar localmente
+Não é necessário build. Serve a pasta por HTTP local, por exemplo com:
+```powershell
+npx.cmd http-server . -p 8080
+```
+Depois abre http://localhost:8080. Para testar push, usa HTTPS ou localhost.
 
 ## Supabase
-Projeto independente: qycfcmojmhenquilhpvr (Europa – Paris).
-A aplicação usa uma chave pública sb_publishable no cliente. Nunca colocar uma chave secret/service_role no frontend.
+Projeto independente: `qycfcmojmhenquilhpvr` (Europa – Paris).
+A aplicação usa apenas a chave pública `sb_publishable` no cliente. Nunca colocar uma chave secret/service_role no frontend.
+As tabelas `profiles`, `agenda_items`, `goals`, `focus_sessions` e `push_subscriptions` têm RLS. Os dados ficam isolados por `auth.uid()`. Realtime está ativo para agenda, objetivos e sessões.
 
-Tabelas: profiles, agenda_items, goals, focus_sessions e push_subscriptions. Dados pessoais protegidos por Row Level Security. Realtime atualiza a agenda entre sessões e dispositivos.
+## Configurar notificações push (uma vez)
+No terminal, na pasta do projeto:
+```powershell
+npm.cmd install
+npx.cmd supabase login
+npm.cmd run setup:push
+```
+O script gera um par VAPID, grava a chave pública em `push-config.js`, guarda as chaves privadas nos secrets do Supabase e publica a Edge Function `send-reminders`. No fim, imprime SQL que deve ser executado no SQL Editor do projeto Supabase para agendar a verificação de lembretes a cada minuto.
 
-## Notificações
-A aplicação suporta notificações locais do navegador e lembretes enquanto a agenda está aberta. O service worker está preparado para receber push. Notificações push com a aplicação fechada exigem chaves VAPID privadas no servidor e um emissor seguro de Web Push; a chave privada nunca pode estar no JavaScript público.
+Depois:
+```powershell
+git add push-config.js package-lock.json
+git commit -m "Configurar notificações push"
+git push
+```
+A chave pública é segura para o frontend; a chave privada e o segredo do cron ficam apenas nos secrets do Supabase/Vault. Não publiques esses segredos.
+
+## Publicação
+Publica a raiz do repositório no Netlify (sem comando de build; pasta de publicação `.`). A app precisa de HTTPS para autenticação e notificações. No Supabase, configura também o URL final do site em Authentication → URL Configuration (Site URL e Redirect URLs).
