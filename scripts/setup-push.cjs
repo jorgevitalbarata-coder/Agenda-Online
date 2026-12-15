@@ -21,7 +21,7 @@ console.log('\nA guardar as chaves privadas no Supabase (não serão colocadas n
 run(['supabase','secrets','set',
   'VAPID_PRIVATE_KEY=' + keys.privateKey,
   'VAPID_PUBLIC_KEY=' + keys.publicKey,
-  'VAPID_SUBJECT=mailto:admin@agenda-online.app',
+  'VAPID_SUBJECT=https://github.com/jorgevitalbarata-coder/Agenda-Online',
   'CRON_SECRET=' + cronSecret,
   '--project-ref', projectRef
 ]);
