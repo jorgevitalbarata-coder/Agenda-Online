@@ -6,7 +6,7 @@ const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const cronSecret = Deno.env.get("CRON_SECRET")!;
 const publicKey = Deno.env.get("VAPID_PUBLIC_KEY")!;
 const privateKey = Deno.env.get("VAPID_PRIVATE_KEY")!;
-const subject = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@agenda-online.app";
+const subject = Deno.env.get("VAPID_SUBJECT") || "https://github.com/jorgevitalbarata-coder/Agenda-Online";
 
 const admin = createClient(projectUrl, serviceKey, {
   auth: { persistSession: false, autoRefreshToken: false },
