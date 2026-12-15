@@ -3,7 +3,9 @@
 Aplicação pessoal de agenda e estudante, em português de Portugal, adaptada a computador e telemóvel (PWA).
 
 ## Funcionalidades
-- Conta pessoal com email e palavra-passe.
+- Utilização imediata sem conta, com dados guardados localmente no dispositivo.
+- Conta pessoal com email e palavra-passe, disponível em Definições → Conta.
+- Sincronização na nuvem entre computador e telemóvel depois de iniciar sessão.
 - Calendário mensal, semanal e diário.
 - Eventos, tarefas, testes e trabalhos, com prioridades e lembretes.
 - Objetivos, estatísticas e temporizador de concentração.
@@ -20,7 +22,7 @@ Depois abre http://localhost:8080. Para testar push, usa HTTPS ou localhost.
 
 ## Supabase
 Projeto independente: `qycfcmojmhenquilhpvr` (Europa – Paris).
-A aplicação usa apenas a chave pública `sb_publishable` no cliente. Nunca colocar uma chave secret/service_role no frontend.
+Sem iniciar sessão, a agenda usa o armazenamento local do navegador. Ao criar conta ou iniciar sessão, os dados locais são importados para a conta. A aplicação usa apenas a chave pública `sb_publishable` no cliente. Nunca colocar uma chave secret/service_role no frontend.
 As tabelas `profiles`, `agenda_items`, `goals`, `focus_sessions` e `push_subscriptions` têm RLS. Os dados ficam isolados por `auth.uid()`. Realtime está ativo para agenda, objetivos e sessões.
 
 ## Configurar notificações push (uma vez)
