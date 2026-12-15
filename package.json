@@ -1,0 +1,12 @@
+{
+  "name": "agenda-online",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup:push": "node scripts/setup-push.cjs"
+  },
+  "devDependencies": {
+    "web-push": "^3.6.7"
+  }
+}
