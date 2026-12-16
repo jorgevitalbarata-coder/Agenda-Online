@@ -164,3 +164,13 @@ body{transition:background-image .2s ease,background-color .2s ease}
 .loading-bar.visible{opacity:1;visibility:visible}
 .loading-bar span{display:block;width:28%;height:100%;background:linear-gradient(90deg,#6865e8,#aaa8ff,#6865e8);border-radius:0 4px 4px 0;animation:agenda-loading .8s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.loading-bar span{animation-duration:1.6s}}
+
+/* Ecrã de pré-carregamento: só desaparece quando a interface está montada */
+.loading-screen{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:24px;background:radial-gradient(ellipse at 50% 35%,#f0efff 0%,#fff 58%,#f4f6fb 100%);opacity:1;visibility:visible;transition:opacity .18s ease,visibility .18s ease}
+.loading-screen.finished{opacity:0;visibility:hidden;pointer-events:none}
+.loading-brand{display:flex;align-items:center;gap:12px;font:800 24px Manrope;color:#202538}
+.loading-brand strong>span{color:#6865e8}
+.loading-screen>p{margin:8px 0 2px;color:#596176;font-size:13px;font-weight:650}
+.loading-screen .loading-bar{position:relative;width:min(250px,72vw);height:4px;overflow:hidden;border-radius:10px;background:#e7e8f4}
+.loading-screen .loading-bar span{display:block;width:35%;height:100%;border-radius:10px;background:linear-gradient(90deg,#6865e8,#aaa8ff,#6865e8);animation:agenda-loading .8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.loading-screen .loading-bar span{animation-duration:1.6s}}
