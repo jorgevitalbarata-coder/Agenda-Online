@@ -101,3 +101,11 @@ body{transition:background-image .2s ease,background-color .2s ease}
 .upload-background{position:relative;display:inline-flex!important;overflow:hidden;cursor:pointer}
 .background-file-input{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer!important;pointer-events:auto!important}
 @media(max-width:700px){.calendar-day{min-height:100px!important}.calendar-day .calendar-event{font-size:8px;line-height:1.2;padding:3px 4px;max-height:2.5em}}
+
+/* Barra de carregamento global */
+.loading-bar{position:fixed;z-index:9999;top:0;left:0;right:0;height:3px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .18s ease;background:transparent}
+.loading-bar.visible{opacity:1}
+.loading-bar span{display:block;width:35%;height:100%;border-radius:0 4px 4px 0;background:linear-gradient(90deg,#7778ed,#a5a6ff,#7778ed);box-shadow:0 0 10px #8585ff88;transform:translateX(-110%)}
+.loading-bar.visible span{animation:agenda-loading 1.15s ease-in-out infinite}
+@keyframes agenda-loading{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}
+@media(prefers-reduced-motion:reduce){.loading-bar.visible span{animation:agenda-loading 2.8s linear infinite}}
