@@ -1,6 +1,7 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
-import { VAPID_PUBLIC_KEY } from './push-config.js';
-const supabase=createClient('https://qycfcmojmhenquilhpvr.supabase.co','sb_publishable_UYssTLtdIRkHgAF_vzewLw_Cd8Lt9it');
+let supabase=null;
+let VAPID_PUBLIC_KEY='';
+const SUPABASE_URL='https://qycfcmojmhenquilhpvr.supabase.co';
+const SUPABASE_KEY='sb_publishable_UYssTLtdIRkHgAF_vzewLw_Cd8Lt9it';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const S={user:null,items:[],goals:[],sessions:[],view:'calendar',mode:'month',date:new Date(),minutes:25,seconds:1500,running:false,timer:null,reminder:null,notified:new Set(),preferences:{},auth:'login',notifications:(()=>{try{return JSON.parse(localStorage.getItem('agenda-notification-history')||'[]')}catch{return[]}})(),breakMode:false};
 const LOCAL_KEY='agenda-online-local-v1';
@@ -95,9 +96,34 @@ function reminderLoop(){clearInterval(S.reminder);if(!('Notification'in window)|
 document.addEventListener('click',e=>{let b=e.target.closest('button,[data-day],[data-complete],[data-subtask]');if(!b)return;if(b.dataset.view)nav(b.dataset.view);if(b.dataset.goto)nav(b.dataset.goto);if(b.dataset.new)openItem(b.dataset.new);if(b.id==='new-item')openItem();if(b.dataset.edit){let x=S.items.find(z=>z.id===b.dataset.edit);if(x)openItem(x.kind,x)}if(b.dataset.complete)complete(b.dataset.complete,b.checked);if(b.dataset.subtask!==undefined){const x=S.items.find(z=>z.id===b.dataset.subtask),i=+b.dataset.subindex;if(x){const a=[...(x.subtasks||[])];if(a[i])a[i]={...a[i],done:b.checked};updateSubs(x.id,a)}}if(b.dataset.shift)shift(+b.dataset.shift);if(b.dataset.calendarMode){S.mode=b.dataset.calendarMode;render()}if(b.dataset.date&&!b.dataset.edit){const d=b.dataset.date;openItem('event');$('#item-start').value=d+'T09:00';}if(b.dataset.close){e.preventDefault();const dlg=$('#'+b.dataset.close);if(dlg?.open)dlg.close()}if(b.dataset.timer)timerSet(+b.dataset.timer);if(b.dataset.goal)goalProgress(b.dataset.goal);if(b.id==='add-goal')$('#goal-dialog').showModal();if(b.id==='timer-toggle')timerToggle();if(b.id==='timer-reset')timerSet(S.breakMode?5:S.minutes);if(b.id==='timer-break')timerSet(5);if(b.id==='notify-button')nav('notifications');if(b.id==='clear-notifications'){S.notifications=[];localStorage.removeItem('agenda-notification-history');render()}if(b.id==='top-settings')nav('settings');if(b.dataset.bg)setBackground(b.dataset.bg);if(b.dataset.accent){document.documentElement.style.setProperty('--accent',b.dataset.accent);savePreferences({accent:b.dataset.accent});render()}if(b.id==='reset-background')setBackground('none');if(b.id==='settings-logout')logout();if(b.id==='settings-account'){authMode('login');showAuth()}if(b.id==='settings-notify')notifications();if(b.id==='logout'){if(S.user)logout();else{nav('settings');authMode('login');showAuth()}}if(b.id==='go-today'){S.date=new Date();if(S.view!=='calendar')nav('calendar');else render()}if(b.id==='mobile-menu')$('#sidebar').classList.toggle('open')});
 $('[data-auth-tab]').forEach(b=>b.addEventListener('click',()=>authMode(b.dataset.authTab)));$('#account-close').addEventListener('click',()=>$('#account-dialog').close());
 $('#auth-form').addEventListener('submit',authSubmit);document.addEventListener('change',e=>{if(e.target?.id!=='background-upload')return;const input=e.target,file=input.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){toast('Escolhe um ficheiro de imagem.');input.value='';return}if(file.size>15*1024*1024){toast('A fotografia deve ter no máximo 15 MB.');input.value='';return}const reader=new FileReader();reader.onerror=()=>toast('Não foi possível ler a fotografia. Tenta outro ficheiro.');reader.onload=()=>{const img=new Image();img.onerror=()=>toast('A imagem não é válida ou está danificada.');img.onload=()=>{try{const max=1000,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',.58);if(data.length>700000){toast('A fotografia ficou demasiado grande. Escolhe outra imagem.');input.value='';return}setBackground(data);input.value=''}catch(error){console.error(error);toast('Não foi possível preparar a fotografia.')}};img.src=String(reader.result)};reader.readAsDataURL(file)});$('#item-form').addEventListener('submit',saveItem);document.addEventListener('change',e=>{if(e.target?.id==='density-select'){document.body.classList.toggle('compact-density',e.target.value==='compact');if(S.user)savePreferences({density:e.target.value});else localStorage.setItem('agenda-density',e.target.value)}});document.addEventListener('dragstart',e=>{const x=e.target.closest('[data-drag-item]');if(x)e.dataTransfer.setData('text/plain',x.dataset.dragItem)});document.addEventListener('dragover',e=>{if(e.target.closest('[data-date]'))e.preventDefault()});document.addEventListener('drop',e=>{const d=e.target.closest('[data-date]');if(!d)return;e.preventDefault();const x=S.items.find(i=>i.id===e.dataTransfer.getData('text/plain'));if(x)moveItem(x,d.dataset.date)});$('#goal-form').addEventListener('submit',addGoal);
-let authInitialized=false;let pendingAuthUser=null;supabase.auth.onAuthStateChange((_e,session)=>{pendingAuthUser=session?.user||null;if(authInitialized&&pendingAuthUser?.id!==S.user?.id){S.user=pendingAuthUser;start()}});
-applyBackground();start();
-(async()=>{try{const {data:{session}}=await supabase.auth.getSession();pendingAuthUser=session?.user||null}catch(error){console.warn('Sessão indisponível; a abrir modo local.',error)}authInitialized=true;if(pendingAuthUser?.id!==S.user?.id){S.user=pendingAuthUser;start()}})();
+let authInitialized=false;let pendingAuthUser=null;
+applyBackground();
+const localBoot=readLocal();S.items=localBoot.items;S.goals=localBoot.goals;S.sessions=localBoot.sessions;
+if(!S.user){try{const cached=JSON.parse(localStorage.getItem(DATA_CACHE_KEY)||'null');if(cached&&cached.userId){/* cache de conta só é usado depois de confirmar a sessão */}}catch{}}
+render();showApp();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+(async()=>{
+ try{
+  const [{createClient},{VAPID_PUBLIC_KEY:publicKey}]=await Promise.all([
+   import('https://esm.sh/@supabase/supabase-js@2.90.1'),
+   import('./push-config.js')
+  ]);
+  VAPID_PUBLIC_KEY=publicKey||'';
+  supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+  supabase.auth.onAuthStateChange((_e,session)=>{
+   pendingAuthUser=session?.user||null;
+   if(authInitialized&&pendingAuthUser?.id!==S.user?.id){S.user=pendingAuthUser;start()}
+  });
+  const {data:{session}}=await supabase.auth.getSession();
+  pendingAuthUser=session?.user||null;
+  authInitialized=true;
+  if(pendingAuthUser?.id!==S.user?.id){S.user=pendingAuthUser;start()}
+  else if(!S.user){start()}
+ }catch(error){
+  authInitialized=true;
+  console.warn('Sincronização indisponível; a Agenda continua em modo local.',error);
+  $('#sync-label').textContent='Modo local';
+ }
+})();
 
 let autoDateKey=dateKey(new Date());setInterval(()=>{const current=dateKey(new Date());if(current!==autoDateKey){if(same(S.date,new Date()))S.date=new Date();autoDateKey=current;render()}},30000);
