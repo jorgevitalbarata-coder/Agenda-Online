@@ -157,3 +157,10 @@ body{transition:background-image .2s ease,background-color .2s ease}
 .calendar-day .calendar-event{display:block;width:100%;text-align:left;border:0;cursor:pointer}
 @media(max-width:900px){.calendar-agenda{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.calendar-toolbar{gap:9px}.calendar-toolbar .month-nav{width:100%}.calendar-view-switch{flex:1}.calendar-view-switch button{flex:1;padding:8px 6px}.calendar-create{padding:9px 11px}.calendar-agenda{grid-template-columns:1fr}.calendar-agenda-day{min-height:0}.calendar-agenda.single-day .calendar-agenda-day{min-height:300px}}
+
+/* Carregamento rápido: a interface abre logo; a sincronização fica no topo */
+.loading-screen{display:none!important}
+.loading-bar{position:fixed;z-index:9999;top:0;left:0;right:0;width:100%;height:3px;opacity:0;visibility:hidden;pointer-events:none;background:transparent;transition:opacity .12s ease,visibility .12s ease}
+.loading-bar.visible{opacity:1;visibility:visible}
+.loading-bar span{display:block;width:28%;height:100%;background:linear-gradient(90deg,#6865e8,#aaa8ff,#6865e8);border-radius:0 4px 4px 0;animation:agenda-loading .8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.loading-bar span{animation-duration:1.6s}}
