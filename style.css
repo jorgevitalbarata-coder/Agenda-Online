@@ -74,3 +74,15 @@ body{transition:background-image .2s ease,background-color .2s ease}
 .sidebar-bottom{flex:0 0 auto;margin-top:auto;padding-top:12px;padding-bottom:max(8px,env(safe-area-inset-bottom));}
 .main-nav{flex:0 0 auto;}
 @media(max-height:620px) and (min-width:701px){.sidebar{padding-top:16px;padding-bottom:12px}.brand{margin-bottom:18px}.new-button{margin-bottom:18px}.nav-link{padding-top:9px;padding-bottom:9px}.sidebar-bottom .sync-status{padding-top:8px;padding-bottom:8px}}
+
+/* Fundos de ambiente e carregamento de fotografia */
+.background-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0 16px}
+.background-choice{padding:8px;border:1px solid #e6e8f0;border-radius:15px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.background-choice:hover{transform:translateY(-2px);box-shadow:0 8px 22px #29345a12}
+.background-choice span{height:92px;border:0;border-radius:10px;background-size:cover!important;background-position:center!important}
+.background-choice b{font-size:12px;padding:9px 3px 3px}
+.background-choice.selected{border:2px solid #6865e8;padding:7px}
+.upload-background{border:1px solid #dedff4!important;background:#f4f3ff!important;color:#514ed0!important;font-size:12px!important;font-weight:700!important;min-height:42px}
+.upload-background:hover{background:#eae9ff!important}
+.background-file-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important}
+@media(max-width:700px){.background-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.background-choice span{height:78px}}
