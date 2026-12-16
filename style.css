@@ -174,3 +174,6 @@ body{transition:background-image .2s ease,background-color .2s ease}
 .loading-screen .loading-bar{position:relative;width:min(250px,72vw);height:4px;overflow:hidden;border-radius:10px;background:#e7e8f4}
 .loading-screen .loading-bar span{display:block;width:35%;height:100%;border-radius:10px;background:linear-gradient(90deg,#6865e8,#aaa8ff,#6865e8);animation:agenda-loading .8s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.loading-screen .loading-bar span{animation-duration:1.6s}}
+
+/* Correção definitiva do ecrã de entrada */
+.loading-screen{display:flex!important}
