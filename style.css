@@ -110,24 +110,10 @@ body{transition:background-image .2s ease,background-color .2s ease}
 @media(max-width:700px){.calendar-day{min-height:100px!important}.calendar-day .calendar-event{font-size:8px;line-height:1.2;padding:3px 4px;max-height:2.5em}}
 
 /* Barra de carregamento global */
-.loading-bar{position:fixed;z-index:9999;top:0;left:0;right:0;height:3px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .18s ease;background:transparent}
-.loading-bar.visible{opacity:1}
-.loading-bar span{display:block;width:35%;height:100%;border-radius:0 4px 4px 0;background:linear-gradient(90deg,#7778ed,#a5a6ff,#7778ed);box-shadow:0 0 10px #8585ff88;transform:translateX(-110%)}
-.loading-bar.visible span{animation:agenda-loading 1.15s ease-in-out infinite}
-@keyframes agenda-loading{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}
-@media(prefers-reduced-motion:reduce){.loading-bar.visible span{animation:agenda-loading 2.8s linear infinite}}
 
 /* Ecrã de entrada: a agenda só aparece quando os dados estão prontos */
-.loading-screen{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:24px;background:radial-gradient(ellipse at 50% 35%,#252b4b 0%,#151c2d 45%,#0d1220 100%);opacity:1;visibility:visible;transition:opacity .25s ease,visibility .25s ease}
-.loading-screen.finished{opacity:0;visibility:hidden;pointer-events:none}
 .loading-brand{display:flex;align-items:center;gap:12px;font:800 24px Manrope;color:#f2f5fc}
 .loading-brand strong>span{color:#a5a8ff}
-.loading-screen>p{margin:8px 0 2px;color:#e3e7f5;font-size:14px;font-weight:650}
-.loading-screen>small{color:#8d9ab2;font-size:11px}
-.loading-screen .loading-bar{position:relative;inset:auto;width:min(280px,75vw);height:4px;overflow:hidden;opacity:1;border-radius:10px;background:#30394d}
-.loading-screen .loading-bar span{width:38%;background:linear-gradient(90deg,#7778ed,#c0c1ff,#7778ed)}
-.loading-screen .loading-bar span{animation:agenda-loading 1.15s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.loading-screen .loading-bar span{animation:agenda-loading 2.8s linear infinite}}
 
 
 /* Agenda Online: produtividade, acessibilidade e mobile */
@@ -166,21 +152,10 @@ body{transition:background-image .2s ease,background-color .2s ease}
 @media(max-width:700px){.calendar-toolbar{gap:9px}.calendar-toolbar .month-nav{width:100%}.calendar-view-switch{flex:1}.calendar-view-switch button{flex:1;padding:8px 6px}.calendar-create{padding:9px 11px}.calendar-agenda{grid-template-columns:1fr}.calendar-agenda-day{min-height:0}.calendar-agenda.single-day .calendar-agenda-day{min-height:300px}}
 
 /* Carregamento rápido: a interface abre logo; a sincronização fica no topo */
-.loading-screen{display:none!important}
-.loading-bar{position:fixed;z-index:9999;top:0;left:0;right:0;width:100%;height:3px;opacity:0;visibility:hidden;pointer-events:none;background:transparent;transition:opacity .12s ease,visibility .12s ease}
-.loading-bar.visible{opacity:1;visibility:visible}
-.loading-bar span{display:block;width:28%;height:100%;background:linear-gradient(90deg,#6865e8,#aaa8ff,#6865e8);border-radius:0 4px 4px 0;animation:agenda-loading .8s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.loading-bar span{animation-duration:1.6s}}
 
 /* Ecrã de pré-carregamento: só desaparece quando a interface está montada */
-.loading-screen{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:24px;background:radial-gradient(ellipse at 50% 35%,#f0efff 0%,#fff 58%,#f4f6fb 100%);opacity:1;visibility:visible;transition:opacity .18s ease,visibility .18s ease}
-.loading-screen.finished{opacity:0;visibility:hidden;pointer-events:none}
 .loading-brand{display:flex;align-items:center;gap:12px;font:800 24px Manrope;color:#202538}
 .loading-brand strong>span{color:#6865e8}
-.loading-screen>p{margin:8px 0 2px;color:#596176;font-size:13px;font-weight:650}
-.loading-screen .loading-bar{position:relative;width:min(250px,72vw);height:4px;overflow:hidden;border-radius:10px;background:#e7e8f4}
-.loading-screen .loading-bar span{display:block;width:35%;height:100%;border-radius:10px;background:linear-gradient(90deg,#6865e8,#aaa8ff,#6865e8);animation:agenda-loading .8s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.loading-screen .loading-bar span{animation-duration:1.6s}}
 
 /* Correção definitiva do ecrã de entrada */
-.loading-screen{display:flex!important}
+
