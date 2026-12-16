@@ -13,6 +13,10 @@ const admin = createClient(projectUrl, serviceKey, {
 });
 webpush.setVapidDetails(subject, publicKey, privateKey);
 
+const offsets = [7, 6, 5, 4, 3, 2, 1, 0];
+const reminderLabel = (days: number) => days === 7 ? "Falta 1 semana" :
+  days === 1 ? "Falta 1 dia" : days === 0 ? "É hoje" : `Faltam ${days} dias`;
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   if (!cronSecret || req.headers.get("x-cron-secret") !== cronSecret) {
@@ -22,11 +26,10 @@ Deno.serve(async (req: Request) => {
   const now = Date.now();
   const { data: items, error } = await admin
     .from("agenda_items")
-    .select("id,user_id,title,category,starts_at,due_at,reminder_minutes,reminder_sent_at")
+    .select("id,user_id,title,category,starts_at,due_at,reminder_minutes")
     .eq("completed", false)
     .gt("reminder_minutes", 0)
-    .is("reminder_sent_at", null)
-    .limit(500);
+    .limit(1000);
 
   if (error) {
     console.error("Could not load reminders", error.message);
@@ -35,46 +38,61 @@ Deno.serve(async (req: Request) => {
 
   let sent = 0;
   let expired = 0;
+  let checked = 0;
   for (const item of items ?? []) {
     const due = item.starts_at || item.due_at;
     if (!due) continue;
-    const fireAt = new Date(due).getTime() - Number(item.reminder_minutes) * 60_000;
-    if (fireAt > now || fireAt < now - 3 * 60_000) continue;
+    const dueAt = new Date(due).getTime();
+    if (!Number.isFinite(dueAt)) continue;
 
     const { data: subscriptions, error: subError } = await admin
       .from("push_subscriptions")
       .select("id,subscription")
       .eq("user_id", item.user_id);
-
     if (subError || !subscriptions?.length) continue;
 
-    const payload = JSON.stringify({
-      title: item.title,
-      body: "Lembrete da tua Agenda" + (item.category ? " · " + item.category : ""),
-      url: "./",
-    });
+    for (const days of offsets) {
+      const fireAt = dueAt - days * 86_400_000;
+      if (fireAt > now || fireAt < now - 3 * 60_000) continue;
+      checked++;
 
-    let delivered = false;
-    for (const sub of subscriptions) {
-      try {
-        await webpush.sendNotification(sub.subscription, payload);
-        delivered = true;
-        sent++;
-      } catch (err) {
-        const statusCode = (err as { statusCode?: number }).statusCode;
-        if (statusCode === 404 || statusCode === 410) {
-          await admin.from("push_subscriptions").delete().eq("id", sub.id);
-          expired++;
-        } else {
-          console.error("Push delivery failed", statusCode ?? "unknown");
+      // Reserva o aviso antes do envio para impedir duplicados em execuções concorrentes.
+      const reservation = await admin
+        .from("agenda_reminder_deliveries")
+        .insert({ item_id: item.id, user_id: item.user_id, due_at: due, days_before: days })
+        .select("id")
+        .maybeSingle();
+      if (reservation.error || !reservation.data) continue;
+
+      const payload = JSON.stringify({
+        title: item.title,
+        body: reminderLabel(days) + " · " + (item.category || "Pessoal"),
+        url: "./",
+      });
+
+      let delivered = false;
+      for (const sub of subscriptions) {
+        try {
+          await webpush.sendNotification(sub.subscription, payload);
+          delivered = true;
+          sent++;
+        } catch (err) {
+          const statusCode = (err as { statusCode?: number }).statusCode;
+          if (statusCode === 404 || statusCode === 410) {
+            await admin.from("push_subscriptions").delete().eq("id", sub.id);
+            expired++;
+          } else {
+            console.error("Push delivery failed", statusCode ?? "unknown");
+          }
         }
       }
-    }
 
-    if (delivered) {
-      await admin.from("agenda_items").update({ reminder_sent_at: new Date().toISOString() }).eq("id", item.id);
+      // Se nenhum dispositivo recebeu, remove a reserva para permitir nova tentativa.
+      if (!delivered) {
+        await admin.from("agenda_reminder_deliveries").delete().eq("id", reservation.data.id);
+      }
     }
   }
 
-  return Response.json({ checked: items?.length ?? 0, sent, expired });
+  return Response.json({ checked: items?.length ?? 0, reminderChecks: checked, sent, expired });
 });
