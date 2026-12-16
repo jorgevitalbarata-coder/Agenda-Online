@@ -109,3 +109,15 @@ body{transition:background-image .2s ease,background-color .2s ease}
 .loading-bar.visible span{animation:agenda-loading 1.15s ease-in-out infinite}
 @keyframes agenda-loading{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}
 @media(prefers-reduced-motion:reduce){.loading-bar.visible span{animation:agenda-loading 2.8s linear infinite}}
+
+/* Ecrã de entrada: a agenda só aparece quando os dados estão prontos */
+.loading-screen{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:24px;background:radial-gradient(ellipse at 50% 35%,#252b4b 0%,#151c2d 45%,#0d1220 100%);opacity:1;visibility:visible;transition:opacity .25s ease,visibility .25s ease}
+.loading-screen.finished{opacity:0;visibility:hidden;pointer-events:none}
+.loading-brand{display:flex;align-items:center;gap:12px;font:800 24px Manrope;color:#f2f5fc}
+.loading-brand strong>span{color:#a5a8ff}
+.loading-screen>p{margin:8px 0 2px;color:#e3e7f5;font-size:14px;font-weight:650}
+.loading-screen>small{color:#8d9ab2;font-size:11px}
+.loading-screen .loading-bar{position:relative;inset:auto;width:min(280px,75vw);height:4px;overflow:hidden;opacity:1;border-radius:10px;background:#30394d}
+.loading-screen .loading-bar span{width:38%;background:linear-gradient(90deg,#7778ed,#c0c1ff,#7778ed)}
+.loading-screen .loading-bar span{animation:agenda-loading 1.15s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.loading-screen .loading-bar span{animation:agenda-loading 2.8s linear infinite}}
