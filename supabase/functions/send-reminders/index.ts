@@ -26,7 +26,7 @@ Deno.serve(async (req: Request) => {
   const now = Date.now();
   const { data: items, error } = await admin
     .from("agenda_items")
-    .select("id,user_id,title,category,starts_at,due_at,reminder_minutes")
+    .select("id,user_id,kind,title,category,starts_at,due_at,reminder_minutes")
     .eq("completed", false)
     .gt("reminder_minutes", 0)
     .limit(1000);
@@ -40,7 +40,7 @@ Deno.serve(async (req: Request) => {
   let expired = 0;
   let checked = 0;
   for (const item of items ?? []) {
-    const due = item.starts_at || item.due_at;
+    const due = ["task", "test", "work"].includes(item.kind) ? (item.due_at || item.starts_at) : (item.starts_at || item.due_at);
     if (!due) continue;
     const dueAt = new Date(due).getTime();
     if (!Number.isFinite(dueAt)) continue;
